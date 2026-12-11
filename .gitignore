@@ -1,0 +1,6 @@
+node_modules/
+/*.vsix
+/LC3Tools-VSCode-source*.zip
+/lc3tools-vscode-*.tmp
+.env
+.env.*

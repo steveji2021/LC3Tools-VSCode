@@ -1,0 +1,12 @@
+{
+  "scopeName": "source.lc3",
+  "patterns": [
+    { "match": ";.*$", "name": "comment.line.semicolon.lc3" },
+    { "begin": "\"", "end": "\"|$", "name": "string.quoted.double.lc3", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.lc3" }] },
+    { "match": "(?i)(?<![\\w.])\\.(?:orig|end|fill|blkw|stringz)\\b", "name": "keyword.control.directive.lc3" },
+    { "match": "(?i)\\b(?:add|and|not|brn?z?p?|jmp|jsr|jsrr|ret|rti|ld|ldi|ldr|lea|st|sti|str|trap|getc|out|puts|in|putsp|halt|nop)\\b", "name": "keyword.control.instruction.lc3" },
+    { "match": "(?i)\\br[0-7]\\b", "name": "variable.language.register.lc3" },
+    { "match": "(?i)(?<!\\w)(?:[+-]?(?:#?[+-]?[0-9]+|(?:0?x)[+-]?[0-9a-f]+|(?:0?b)[+-]?[01]+))\\b", "name": "constant.numeric.lc3" },
+    { "match": "^\\s*([A-Za-z_][A-Za-z0-9_]*)(?=[:\\s]|$)", "captures": { "1": { "name": "entity.name.label.lc3" } } }
+  ]
+}

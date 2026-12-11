@@ -1,0 +1,37 @@
+name: Publish to VS Code Marketplace
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vscode-marketplace
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'steveji2021/LC3Tools-VSCode'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm test
+      - name: Package extension
+        run: |
+          version=$(node -p 'const [major, minor, patch] = require("./package.json").version.split(".").map(Number); [major, minor, patch + Number(process.env.GITHUB_RUN_NUMBER)].join(".")')
+          npm version "$version" --no-git-tag-version
+          npx --yes @vscode/vsce@4.0.2 package --no-dependencies --skip-license --out "$RUNNER_TEMP/lc3tools-vscode.vsix"
+      - name: Publish tested package
+        run: npx --yes @vscode/vsce@4.0.2 publish --oidc --skip-duplicate --packagePath "$RUNNER_TEMP/lc3tools-vscode.vsix"

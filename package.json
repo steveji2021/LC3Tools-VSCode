@@ -1,0 +1,145 @@
+{
+  "name": "lc3tools-vscode",
+  "displayName": "LC3Tools for VS Code",
+  "description": "Edit, assemble and simulate LC-3 programs inside VS Code.",
+  "publisher": "SteveLabz",
+  "version": "0.1.8",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/steveji2021/LC3Tools-VSCode.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Education"
+  ],
+  "main": "./src/extension.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "activationEvents": [
+    "onLanguage:lc3-assembly"
+  ],
+  "contributes": {
+    "configurationDefaults": {
+      "[lc3-assembly]": {
+        "editor.quickSuggestions": { "other": "on", "comments": "off", "strings": "off" },
+        "editor.wordBasedSuggestions": "off",
+        "editor.defaultFormatter": "SteveLabz.lc3tools-vscode"
+      }
+    },
+    "languages": [
+      {
+        "id": "lc3-assembly",
+        "aliases": [
+          "LC-3 Assembly",
+          "LC3"
+        ],
+        "extensions": [
+          ".asm",
+          ".lc3"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "lc3-binary",
+        "aliases": [
+          "LC-3 Binary"
+        ],
+        "extensions": [
+          ".bin"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lc3-assembly",
+        "scopeName": "source.lc3",
+        "path": "./syntaxes/lc3.tmLanguage.json"
+      },
+      {
+        "language": "lc3-binary",
+        "scopeName": "source.lc3binary",
+        "path": "./syntaxes/bin.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "lc3tools.format",
+        "title": "Format LC-3 Assembly",
+        "category": "LC3Tools",
+        "icon": "$(list-flat)"
+      },
+      {
+        "command": "lc3tools.assemble",
+        "title": "Assemble",
+        "category": "LC3Tools",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "lc3tools.simulate",
+        "title": "Open Simulator",
+        "category": "LC3Tools",
+        "icon": "$(circuit-board)"
+      },
+      {
+        "command": "lc3tools.openObject",
+        "title": "Open Object File…",
+        "category": "LC3Tools"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "lc3tools.format",
+          "when": "editorLangId == lc3-assembly",
+          "group": "navigation@3"
+        },
+        {
+          "command": "lc3tools.assemble",
+          "when": "editorLangId == lc3-assembly || editorLangId == lc3-binary",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lc3tools.simulate",
+          "when": "editorLangId == lc3-assembly || editorLangId == lc3-binary",
+          "group": "navigation@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "lc3tools.openObject",
+          "when": "resourceExtname =~ /\\.obj$/i",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "LC3Tools",
+      "properties": {
+        "lc3tools.numberView": {
+          "type": "string",
+          "enum": [
+            "signed",
+            "unsigned"
+          ],
+          "default": "signed",
+          "description": "Decimal number view for simulator registers and memory."
+        },
+        "lc3tools.ignorePrivilegedMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow user-mode memory access to supervisor and memory-mapped I/O addresses. RTI still requires supervisor mode."
+        },
+        "lc3tools.lessStrictAssembly": {
+          "type": "boolean",
+          "default": false,
+          "description": "Accept omitted .END directives and other common LC-3 assembler variations with warnings."
+        }
+      }
+    }
+  }
+}

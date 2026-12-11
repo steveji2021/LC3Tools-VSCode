@@ -1,0 +1,7 @@
+{
+  "scopeName": "source.lc3binary",
+  "patterns": [
+    { "match": ";.*$", "name": "comment.line.semicolon.lc3" },
+    { "match": "\\b[01]+\\b", "name": "constant.numeric.binary.lc3" }
+  ]
+}
