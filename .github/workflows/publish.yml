@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v6
@@ -29,9 +29,41 @@ jobs:
           node-version: 24
       - run: npm test
       - name: Package extension
+        id: package
         run: |
           version=$(node -p 'const [major, minor, patch] = require("./package.json").version.split(".").map(Number); [major, minor, patch + Number(process.env.GITHUB_RUN_NUMBER)].join(".")')
           npm version "$version" --no-git-tag-version
-          npx --yes @vscode/vsce@4.1.1 package --no-dependencies --skip-license --out "$RUNNER_TEMP/lc3tools-vscode.vsix"
-      - name: Publish tested package
-        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --skip-duplicate --packagePath "$RUNNER_TEMP/lc3tools-vscode.vsix"
+          vsix="$RUNNER_TEMP/lc3tools-vscode-$version.vsix"
+          npx --yes @vscode/vsce@4.1.1 package --no-dependencies --skip-license --out "$vsix"
+          printf 'tag=v%s\nvsix=%s\n' "$version" "$vsix" >> "$GITHUB_OUTPUT"
+      - name: Publish to VS Code Marketplace
+        env:
+          VSIX: ${{ steps.package.outputs.vsix }}
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --skip-duplicate --packagePath "$VSIX"
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.package.outputs.tag }}
+          VSIX: ${{ steps.package.outputs.vsix }}
+        run: |
+          set -o pipefail
+          tag_commit=$(git ls-remote --tags --sort=refname origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -n 1 | cut -f1)
+          if [[ -n "$tag_commit" && "$tag_commit" != "$GITHUB_SHA" ]]; then
+            echo "Tag $TAG already points to a different commit." >&2
+            exit 1
+          fi
+
+          if release=$(gh release view "$TAG" --json assets,isDraft,targetCommitish 2>/dev/null); then
+            if [[ -z "$tag_commit" && "$(jq -r '.targetCommitish' <<< "$release")" != "$GITHUB_SHA" ]]; then
+              echo "Release $TAG targets a different commit." >&2
+              exit 1
+            fi
+            if ! jq -e --arg name "$(basename "$VSIX")" 'any(.assets[]; .name == $name)' <<< "$release" >/dev/null; then
+              gh release upload "$TAG" "$VSIX"
+            fi
+            if [[ "$(jq -r '.isDraft' <<< "$release")" == true ]]; then
+              gh release edit "$TAG" --draft=false
+            fi
+          else
+            gh release create "$TAG" "$VSIX" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          fi

@@ -27,8 +27,8 @@ The extension targets the [LC3Tools](https://github.com/chiragsakhuja/lc3tools) 
 
 Open this folder in VS Code and press F5 to launch an Extension Development Host. Run the core tests with Node.js 20 or later using **node --test**. Run **pwsh -File scripts/package.ps1** to create the VSIX.
 
-## Marketplace releases
+## Releases
 
-Push to `main` to run the tests, package the extension, and publish it. GitHub Actions adds its workflow run number to the patch component of `package.json` for the Marketplace build. With a base version of `0.1.8`, run 1 publishes `0.1.9`. Retrying that run uses the same version.
+Push to `main` to run the tests, package the extension, and publish it to the VS Code Marketplace. The workflow then attaches the same VSIX to a [GitHub release](https://github.com/steveji2021/LC3Tools-VSCode/releases) tagged with its version. GitHub Actions adds its workflow run number to the patch component of `package.json` for the build. With a base version of `0.1.8`, run 1 uses `0.1.9`. Retrying that run uses the same version.
 
 The Marketplace publisher ID is `SteveLabz`. In the [publisher settings](https://marketplace.visualstudio.com/manage), create a Trusted Publishing policy for owner `steveji2021`, repository `LC3Tools-VSCode`, and workflow `publish.yml`. Leave the environment field empty. After setup, use the [Actions tab](https://github.com/steveji2021/LC3Tools-VSCode/actions) to retry an existing run or run the workflow from `main`.
