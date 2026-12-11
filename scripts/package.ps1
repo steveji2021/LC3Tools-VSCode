@@ -7,6 +7,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $manifest = Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
 $target = Join-Path $root "$($manifest.name)-$($manifest.version).vsix"
 $temp = Join-Path $root "$($manifest.name)-$([guid]::NewGuid()).tmp"
+$readmeTemp = "$temp.readme.tmp"
 
 $metadata = @"
 <?xml version="1.0" encoding="utf-8"?>
@@ -27,6 +28,7 @@ $metadata = @"
   <Assets>
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/$([Security.SecurityElement]::Escape($manifest.icon))" Addressable="true" />
   </Assets>
 </PackageManifest>
 "@
@@ -39,6 +41,7 @@ $contentTypes = @'
   <Default Extension="css" ContentType="text/css" />
   <Default Extension="asm" ContentType="text/plain" />
   <Default Extension="md" ContentType="text/plain" />
+  <Default Extension="png" ContentType="image/png" />
 </Types>
 '@
 
@@ -48,11 +51,15 @@ function Add-TextEntry([string]$name, [string]$text) {
 }
 
 try {
+    & node (Join-Path $PSScriptRoot 'marketplace-readme.js') $readmeTemp
+    if ($LASTEXITCODE -ne 0) { throw 'Could not generate the Marketplace README.' }
+
     $archive = [IO.Compression.ZipFile]::Open($temp, [IO.Compression.ZipArchiveMode]::Create)
     try {
         Add-TextEntry 'extension.vsixmanifest' $metadata
         Add-TextEntry '[Content_Types].xml' $contentTypes
-        $files = @('README.md', 'language-configuration.json', 'package.json')
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $readmeTemp, 'extension/README.md')
+        $files = @('language-configuration.json', 'package.json')
         $files += foreach ($directory in 'src', 'media', 'syntaxes') {
             Get-ChildItem -LiteralPath (Join-Path $root $directory) -File -Recurse | ForEach-Object {
                 [IO.Path]::GetRelativePath($root, $_.FullName)
@@ -69,4 +76,5 @@ try {
     Get-Item -LiteralPath $target
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp }
+    if (Test-Path -LiteralPath $readmeTemp) { Remove-Item -LiteralPath $readmeTemp }
 }

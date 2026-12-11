@@ -4,6 +4,7 @@
 .vscodeignore
 scripts/**
 test/**
+README.zh-CN.md
 *.vsix
 *.zip
 *.tmp

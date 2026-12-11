@@ -34,6 +34,8 @@ jobs:
           version=$(node -p 'const [major, minor, patch] = require("./package.json").version.split(".").map(Number); [major, minor, patch + Number(process.env.GITHUB_RUN_NUMBER)].join(".")')
           npm version "$version" --no-git-tag-version
           vsix="$RUNNER_TEMP/lc3tools-vscode-$version.vsix"
+          node scripts/marketplace-readme.js "$RUNNER_TEMP/lc3tools-marketplace-readme.md"
+          cp "$RUNNER_TEMP/lc3tools-marketplace-readme.md" README.md
           npx --yes @vscode/vsce@4.1.1 package --no-dependencies --skip-license --out "$vsix"
           printf 'tag=v%s\nvsix=%s\n' "$version" "$vsix" >> "$GITHUB_OUTPUT"
       - name: Publish to VS Code Marketplace

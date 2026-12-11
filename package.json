@@ -3,6 +3,7 @@
   "displayName": "LC3Tools for VS Code",
   "description": "Edit, assemble and simulate LC-3 programs inside VS Code.",
   "publisher": "SteveLabz",
+  "icon": "media/icon.png",
   "version": "0.1.8",
   "repository": {
     "type": "git",
