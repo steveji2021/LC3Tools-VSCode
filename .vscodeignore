@@ -5,6 +5,7 @@
 scripts/**
 test/**
 README.zh-CN.md
+docs/icon.png
 *.vsix
 *.zip
 *.tmp

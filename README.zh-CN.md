@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="media/icon.png" alt="LC3Tools 扩展图标" width="128">
+  <img src="docs/icon.png" alt="LC3Tools 扩展图标" width="128">
 </p>
 
 <h1 align="center">LC3Tools for VS Code</h1>

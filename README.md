@@ -5,7 +5,7 @@
 <!-- github-icon:start -->
 
 <p align="center">
-  <img src="media/icon.png" alt="LC3Tools extension icon" width="128">
+  <img src="docs/icon.png" alt="LC3Tools extension icon" width="128">
 </p>
 <!-- github-icon:end -->
 
